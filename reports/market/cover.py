@@ -10,13 +10,17 @@ D=lambda c,p:100*(c-p)/p
 sgn=lambda x,d=0:f"{x:+.{d}f}"
 
 
-# Freddie Mac Primary Mortgage Market Survey, 30-year fixed, weekly readings.
-# One representative reading per month (the survey publishes weekly, not a
-# monthly mean), plus the latest reading as of the report run date.
-RATES=[("Jan",6.10),("Feb",5.98),("Mar",6.22),("Apr",6.35),("May",6.37),
-       ("Jun",6.52),("Jul",6.66),("Aug",6.67),("Sep",6.95),("Oct",7.40)]   # Sep = Sept 17, Oct = Oct 15; "Now" = Oct 29
-RATE_SEP_END=7.03                      # the last September survey (Sept 24)
-RATE_NOW=7.24; RATE_NOW_DATE="October 29, 2026"; RATE_LOW=5.98; RATE_LOW_MO="February"
+# National figures, always the latest published: reports/market/national.json,
+# written on every rebuild by scripts/update-national.py from Freddie Mac PMMS
+# (30-year fixed, weekly) and the U.S. Treasury daily par yield curve.
+NAT=json.load(open(__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)),"national.json")))
+_ml=NAT["mortgage"]["latest"]; _mld=datetime.date.fromisoformat(_ml["date"])
+# The last survey of each month this year, plus the latest reading.
+RATES=[(datetime.date.fromisoformat(m["date"]).strftime("%b"),m["rate"]) for m in NAT["mortgage"]["monthEnd"]
+       if m["month"].startswith(str(_mld.year)) and m["month"]<_mld.strftime("%Y-%m")]
+RATE_NOW=_ml["rate"]; RATE_NOW_DATE=_mld.strftime("%B %-d, %Y")
+RATE_LOW,RATE_LOW_MO=min(((r,m) for m,r in RATES),default=(RATE_NOW,_mld.strftime("%b")))
+RATE_LOW_MO=datetime.datetime.strptime(RATE_LOW_MO,"%b").strftime("%B")
 
 def rate_chart(w=452,h=88):
     vals=[v for _,v in RATES]+[RATE_NOW]; labs=[m for m,_ in RATES]+["Now"]

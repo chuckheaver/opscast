@@ -487,9 +487,10 @@ function Cost({ data }) {
   const [at, off, tipEl] = useTip();
   const [at2, off2, tip2] = useTip();
   const W = 620, H = 220, pl = 24, pb = 26, pt = 18;
-  const lo = 3.8, hi = 7.6, X = i => pl + (i * (W - 2 * pl)) / (c.spread.length - 1), Y = v => H - pb - ((v - lo) / (hi - lo)) * (H - pb - pt);
+  const lo = Math.min(...c.spread.map(r => r.ten)) - 0.3, hi = Math.max(...c.spread.map(r => r.mtg)) + 0.4, X = i => pl + (i * (W - 2 * pl)) / (c.spread.length - 1), Y = v => H - pb - ((v - lo) / (hi - lo)) * (H - pb - pt);
   const lux = c.lux, years = Object.keys(lux).sort(), lmax = Math.max(...years.flatMap(y => lux[y])) * 1.2;
   const LW = 620, LH = 220, lgw = (LW - 2 * 10) / 12, lbw = lgw * 0.36, LY = v => LH - 24 - (v / lmax) * (LH - 24 - 16);
+  const tlo = Math.min(...c.tenY.map(t => t.v)) - 0.1, thi = Math.max(...c.tenY.map(t => t.v)) + 0.1;
   const carry = 8e6 * c.tenNow / 100, tax = 8e6 * c.propTax;
   const diff = v => { const r = Math.round(v); return r === 0 ? "0" : `${r > 0 ? "+" : "−"}${Math.abs(r).toLocaleString("en-US")}`; };
   const longDate = iso => new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric" });
@@ -562,7 +563,7 @@ function Cost({ data }) {
           <li>Real estate taxes ({(100 * c.propTax).toFixed(2)}%) <b>{usd(tax)}</b></li>
           <li className="tot">Total <b>{usd(Math.round(carry / 1000) * 1000 + tax)}</b></li>
         </ul>
-        <div className="mr-carry">{c.tenY.map((t, i) => <div key={t.m} style={{ "--h": `${12 + ((t.v - 3.9) / (5.4 - 3.9)) * 80}%` }} title={`${t.m}: ${t.v.toFixed(2)}% → $${Math.round(8e6 * t.v / 100 / 1000)}K a year`}>{i === 0 || i === c.tenY.length - 1 ? <b>${Math.round(8e6 * t.v / 100 / 1000)}K</b> : null}<i /><span>{t.m}</span></div>)}</div>
+        <div className="mr-carry">{c.tenY.map((t, i) => <div key={t.m} style={{ "--h": `${12 + ((t.v - tlo) / (thi - tlo)) * 80}%` }} title={`${t.m}: ${t.v.toFixed(2)}% → $${Math.round(8e6 * t.v / 100 / 1000)}K a year`}>{i === 0 || i === c.tenY.length - 1 ? <b>${Math.round(8e6 * t.v / 100 / 1000)}K</b> : null}<i /><span>{t.m}</span></div>)}</div>
       </div>
     </div>
   );

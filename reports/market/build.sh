@@ -8,6 +8,8 @@ cd "$(dirname "$0")"
 mkdir -p out
 # The period end the owner confirmed for this rebuild (AGENTS.md: ask first).
 python3 -c "import json; p=json.load(open('../../data/reporting-period.json')); print(f\"Reporting period ends {p['periodEnd']} (confirmed by the owner {p.get('confirmedByOwner','?')})\")"
+# National figures (mortgage rates, Treasury yields), always the latest published.
+(cd ../.. && python3 scripts/update-national.py)
 # The owner's decisions and the period end, applied to the sales file; then
 # the site's own stats from that same file, so the site and the report agree.
 (cd ../.. && node scripts/apply-sale-decisions.mjs \

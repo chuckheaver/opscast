@@ -81,6 +81,11 @@ The owner's rules:
   `python3 reports/market/microclimate_market.py` — from the published sales
   (through the period end) with the report's fog zones and the site's four
   categories. Re-run it after every data refresh, like the Duplex vs SFH page.
+- National figures (owner, Dec 10 2026) are always the latest published data:
+  the 30-year mortgage rate (Freddie Mac PMMS) and Treasury yields (U.S.
+  Treasury daily par yield curve) come from `reports/market/national.json`,
+  which `build.sh` refreshes on every rebuild (`scripts/update-national.py`).
+  Never type them in by hand; if the fetch fails, say so before pushing.
 - Listing data isn't reviewed — the report uses sold data (list price only
   feeds the Overbids tables).
 - Never drop or edit a sale without the owner's decision. Decisions live in

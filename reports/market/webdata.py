@@ -114,15 +114,13 @@ def main():
                           zones=[dict(name=zn, color=col, range=rng, st=pick(st)) for zn, col, rng, st in byZ]))
 
     # ── cost of ownership ──
-    rates = [6.10, 6.50, c3.MTG_NOW, 7.50]
+    rates = sorted({6.10, 6.50, c3.MTG_NOW, 7.50})
     P = lambda price, r: c3.mtg_pmt(price * 0.8, r)
     cost = dict(
-        asOf="Oct 30, 2026", survey="Oct 29", medSfh=c3.MED_SFH, medCo=c3.MED_CO, propTax=c3.PROP_TAX,
+        asOf=c3.AS_OF, survey=c3.SURVEY, medSfh=c3.MED_SFH, medCo=c3.MED_CO, propTax=c3.PROP_TAX,
         mtgNow=c3.MTG_NOW, tenNow=c3.TEN_NOW, twoNow=c3.TWO_NOW,
         payments=[dict(rate=r, sfh=P(c3.MED_SFH, r), co=P(c3.MED_CO, r)) for r in rates],
-        spread=[dict(m=m, mtg=v, ten=t) for (m, v), t in zip(
-            [(k, ({**dict(cv.RATES), "Sep": cv.RATE_SEP_END, "Oct": cv.RATE_NOW})[k]) for k in ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"]],
-            [4.24, 4.04, 4.38, 4.30, 4.50, 4.44, 4.75, 4.78, 5.29, c3.TEN_NOW])],
+        spread=[dict(m=m, mtg=v, ten=t) for m, v, t in c3.spread_rows()],
         curve=[dict(t=t, v=v) for t, v in c3.CURVE],
         tenY=[dict(m=m, v=v) for m, v in c3.TEN_Y],
         lux={str(y): [c3.lux_series(yy)[y].get(m, 0) for m in range(1, 13)] for y in (py, yy)},
