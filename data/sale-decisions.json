@@ -292,6 +292,12 @@
         "reason": "The same sale entered twice (typed single-family 10/30/26 and duplex 10/27/26; parcel 6740-024, $2.35M): counted once, as the Duplex: two addresses on an RH-2 (two-family) lot (owner's rule: the city's land use decides, Oct 20 2026)."
       },
       {
+        "id": "426167985",
+        "keep": "426167988",
+        "address": "4329 20th St",
+        "reason": "The same sale entered twice (4329 20th St, typed single-family, and 4327-4329 20th St, a duplex; parcel 2751-023, $2,850,000, both 11/16/26, same agents): counted once, as the Duplex: two addresses on an RH-3 lot (owner's rule: the city's land use decides, Oct 20 2026)."
+      },
+      {
         "id": "426158415",
         "keep": "426156930",
         "address": "496 Pacheco St",

@@ -298,7 +298,9 @@ def pages(*, F, W, plabel, mg, head, cells, groups, zone_rows):
     hoods = neighborhoods(y1, sfh, mg.stats, cto, oth)
     clim = json.load(open(os.path.join(ROOT, "app/lib/sf-climate.json")))
     thru = datetime.date.fromisoformat(W["y1"][1]).strftime("%b %-d, %Y")
-    mprior = datetime.date.fromisoformat(W["m0"][0]).strftime("%b %Y")      # the same month last year
+    m0a, m0b = (datetime.date.fromisoformat(d) for d in W["m0"])         # the same month last year
+    whole = (m0b + datetime.timedelta(days=1)).day == 1                    # a partial month compares the same days
+    mprior = m0a.strftime("%b %Y") if whole else f"{m0a:%b} {m0a.day} – {m0b.day}, {m0a.year}"
     pyear = datetime.date.fromisoformat(W["y0"][0]).year
     zc = lambda z: f"<span class='zc' style='background:{z['fill']};color:{z['ink']}'>{z['k']}</span>"
     foot = lambda txt: (f"<div class='foot'><span>{txt}</span><span>Chuck Heaver · Vanguard Properties · page 0 / 0</span></div></div>")

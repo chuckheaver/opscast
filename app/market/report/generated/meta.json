@@ -1,6 +1,6 @@
 {
-  "period": "Jan 1 \u2013 Oct 31, 2026",
-  "run": "Nov 18, 2026",
+  "period": "Jan 1 \u2013 Dec 9, 2026",
+  "run": "Dec 10, 2026",
   "pages": {
     "stats": [
       "San Francisco Real Estate",
@@ -28,7 +28,7 @@
     ]
   },
   "links": {
-    "areas": 545,
+    "areas": 547,
     "sales": 140
   }
 }

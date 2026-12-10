@@ -1,5 +1,9 @@
 {
   "_about": "The reporting period end: the last closing date any published statistic counts (site, map counts, monthly report) — the last day of the last FULL calendar month in the latest data load; a month the load is still in is never reported. Closings after it are held out of public/data/sf-listings.geojson (data/held-sales.geojson) until a later load completes the month and the period moves. The owner confirms this date before every rebuild; scripts/apply-sale-decisions.mjs stops if it falls inside an unfinished month.",
-  "periodEnd": "2026-10-31",
-  "confirmedByOwner": "2026-11-01"
+  "periodEnd": "2026-12-09",
+  "confirmedByOwner": "2026-12-10",
+  "partialMonth": {
+    "allowed": true,
+    "why": "Owner, Dec 10 2026: update the whole site through the end of this load's data (RESI DD4D + C273, INCP 44C1; closings through Dec 9 — the load's Dec 10 closings are today's and incomplete). The full December load moves the period end to Dec 31."
+  }
 }
