@@ -6,15 +6,6 @@ spec=importlib.util.spec_from_file_location("cv",__import__("os").path.join(__im
 mg=cv.mg; NAV,NAV_LT,GOLD,GOLD_LT,GOLD_MID,UP,DOWN,INK,MUTED,LINE=cv.NAV,cv.NAV_LT,cv.GOLD,cv.GOLD_LT,cv.GOLD_MID,cv.UP,cv.DOWN,cv.INK,cv.MUTED,cv.LINE
 _spec=importlib.util.spec_from_file_location("product", __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)),"product.py")); pt=importlib.util.module_from_spec(_spec); _spec.loader.exec_module(pt)
 M,D,sgn=cv.M,cv.D,cv.sgn
-# Unemployment rate, 2026. U.S. seasonally adjusted (BLS Employment Situation);
-# California and San Francisco County from EDD monthly releases. Charted through
-# August, the last month all three are published as of Sept 30 (EDD, Sept 18).
-# September U.S. data lands Oct 2; California and county data Oct 16.
-UNEMP=[(1,4.3,5.4,4.1),(2,4.4,5.4,3.8),(3,4.3,5.3,3.7),(4,4.3,5.3,3.5),
-       (5,4.3,5.3,3.3),(6,4.2,5.2,3.7),(7,4.1,5.1,3.7),(8,4.1,5.1,4.2)]
-# RentCafe cost-of-living index, San Francisco vs the U.S. average (published Sept 2026).
-COL=[("Housing",156),("Utilities",47),("Transportation",41),("Groceries",16)]
-COL_OVERALL=64
 
 def monthly_series():
     """Closed sales by month, split single family / condo / other: unit counts,
@@ -880,10 +871,6 @@ def build():
     o.append("</div>")
     o.append(f"<div class='foot'><span>Source: SFAR MLS via BrokerMetrics, closed sales (Closed + Sold Off MLS), geocoded to the site's fog-contour layer. Data through {W['m1'][1]}. Sale vs List: monthly medians; the figure under each month is the change in the median sale from the same month last year. Deemed reliable, not guaranteed.</span><span>page 1 / 9</span></div></div>")
 
-    # (The National Picture page was removed; these values still feed the Cost of Ownership page.)
-    urows2=[dict(m=m_,us=u,ca=c_,sf=f_) for m_,u,c_,f_ in UNEMP]
-    mspread=MTG_NOW-TEN_NOW
-    yr_ago=TEN_Y[0][1]
 
     # ── PAGE 3 — where the money came from ───────────────────────────────
     msplit,mn,mtot=money_split(S["y1"])
@@ -906,8 +893,6 @@ def build():
     # ── PAGE 4 — who's buying ────────────────────────────────────────────
     # The two buyers side by side. They respond to completely different
     # things, which is the whole point of putting them on one page.
-    spread=TEN_NOW-TWO_NOW
-    rise=TEN_NOW-yr_ago
     P=lambda price,r: mtg_pmt(price*0.8,r)
     def afford(payment,r):
         i=r/100/12; return (payment*(1-(1+i)**-360)/i)/0.8
