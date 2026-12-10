@@ -4,8 +4,8 @@
  "mortgage": {
   "source": "Freddie Mac Primary Mortgage Market Survey, 30-year fixed",
   "latest": {
-   "date": "2026-12-03",
-   "rate": 7.21
+   "date": "2026-12-10",
+   "rate": 7.23
   },
   "monthEnd": [
    {
@@ -185,8 +185,8 @@
    },
    {
     "month": "2026-12",
-    "date": "2026-12-03",
-    "rate": 7.21
+    "date": "2026-12-10",
+    "rate": 7.23
    }
   ]
  },
