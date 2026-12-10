@@ -320,6 +320,14 @@
       ],
       "address": "737-741 Minna St",
       "reason": "2 Houses on Lot is correct (owner, Oct 20 2026)."
+    },
+    {
+      "ids": [
+        "426177051",
+        "426170508"
+      ],
+      "address": "1 Steuart Ln #1702",
+      "note": "Two records, both Sold Off MLS at $4,100,000 on 3/13/26, under different parcels (3741-147 and 3741-135): both count for now — possibly a full-floor purchase (owner, Dec 10 2026)."
     }
   ],
   "pointOut": {
@@ -781,17 +789,6 @@
       "reason": "List price corrected to $1.2M: the feed's $120K dropped a digit (sold $1.16M) (owner, Oct 21 2026)."
     },
     {
-      "id": "426100642",
-      "address": "2953-2955 Sacramento St",
-      "set": {
-        "sqft": null
-      },
-      "from": {
-        "sqft": 1000
-      },
-      "reason": "Reported 1,000 sf on an $8.15M duplex ($8,150/sf) is treated as missing: the sale counts in every figure except $/sf (owner, Oct 21 2026)."
-    },
-    {
       "id": "426161949",
       "address": "53-55 Sanchez St",
       "set": {
@@ -812,6 +809,19 @@
         "propType": "Duplex"
       },
       "reason": "A four-unit building: the 2025 sale was typed Duplex in error; the 2026 sale of the same parcel (1246-013) is a Fourplex (owner, Nov 1 2026)."
+    },
+    {
+      "id": "426132806",
+      "address": "60 Ora Way #H311",
+      "set": {
+        "sellingPrice": 215000,
+        "price": 215000
+      },
+      "from": {
+        "sellingPrice": 2215000,
+        "price": 2215000
+      },
+      "reason": "Sold for $215,000, not $2,215,000: a BMR studio; the feed's price has an extra digit (owner, Dec 10 2026)."
     }
   ],
   "confirmed": [
