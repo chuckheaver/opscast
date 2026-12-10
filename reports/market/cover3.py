@@ -6,39 +6,12 @@ spec=importlib.util.spec_from_file_location("cv",__import__("os").path.join(__im
 mg=cv.mg; NAV,NAV_LT,GOLD,GOLD_LT,GOLD_MID,UP,DOWN,INK,MUTED,LINE=cv.NAV,cv.NAV_LT,cv.GOLD,cv.GOLD_LT,cv.GOLD_MID,cv.UP,cv.DOWN,cv.INK,cv.MUTED,cv.LINE
 _spec=importlib.util.spec_from_file_location("product", __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)),"product.py")); pt=importlib.util.module_from_spec(_spec); _spec.loader.exec_module(pt)
 M,D,sgn=cv.M,cv.D,cv.sgn
-RENTS=[("May",3480,4000),("Jun",3560,4060),("Jul",3400,4180),("Sep",3400,4250)]
-RENT_NOW=4400; RENT_YOY=25.4; RENT_2BR=6340   # Zumper, September 2026 report (Sept 29)
-def pmt(principal,rate,years=30):
-    r=rate/100/12; n=years*12; return principal*r/(1-(1+r)**-n)
-
-def rent_rows():
-    return [dict(m=MON.index(mo)+1,r25=a_,r26=b_,d=100*(b_-a_)/a_) for mo,a_,b_ in RENTS]
-
-def rent_chart(w=452,h=88):
-    lo,hi=3000,4600; pad=14; n=len(RENTS); gw=(w-2*pad)/n; bw=gw*0.28
-    Y=lambda v: h-22-(v-lo)/(hi-lo)*(h-40)
-    o=[f"<svg width='100%' height='{h}' viewBox='0 0 {w} {h}' preserveAspectRatio='xMidYMid meet'>"]
-    for i,(m,a,b) in enumerate(RENTS):
-        x0=pad+i*gw+gw/2-bw-2; x1=pad+i*gw+gw/2+2
-        o.append(f"<rect x='{x0:.1f}' y='{Y(a):.1f}' width='{bw:.1f}' height='{h-22-Y(a):.1f}' fill='#C9CCD0' rx='2'/>")
-        o.append(f"<rect x='{x1:.1f}' y='{Y(b):.1f}' width='{bw:.1f}' height='{h-22-Y(b):.1f}' fill='{NAV}' rx='2'/>")
-        o.append(f"<text x='{x0+bw/2:.1f}' y='{Y(a)-4:.1f}' font-size='7' fill='{MUTED}' text-anchor='middle'>{a/1000:.2f}K</text>")
-        o.append(f"<text x='{x1+bw/2:.1f}' y='{Y(b)-4:.1f}' font-size='7.4' font-weight='700' fill='{NAV}' text-anchor='middle'>{b/1000:.2f}K</text>")
-        o.append(f"<text x='{pad+i*gw+gw/2:.1f}' y='{h-8}' font-size='7.4' fill='{MUTED}' text-anchor='middle'>{m}</text>")
-    o.append(f"<rect x='{w-118}' y='4' width='8' height='8' fill='#C9CCD0'/><text x='{w-106}' y='11' font-size='7' fill='{MUTED}'>2025</text>")
-    o.append(f"<rect x='{w-72}' y='4' width='8' height='8' fill='{NAV}'/><text x='{w-60}' y='11' font-size='7' fill='{MUTED}'>2026</text>")
-    return "".join(o)+"</svg>"
-
-
 # Unemployment rate, 2026. U.S. seasonally adjusted (BLS Employment Situation);
 # California and San Francisco County from EDD monthly releases. Charted through
 # August, the last month all three are published as of Sept 30 (EDD, Sept 18).
 # September U.S. data lands Oct 2; California and county data Oct 16.
 UNEMP=[(1,4.3,5.4,4.1),(2,4.4,5.4,3.8),(3,4.3,5.3,3.7),(4,4.3,5.3,3.5),
        (5,4.3,5.3,3.3),(6,4.2,5.2,3.7),(7,4.1,5.1,3.7),(8,4.1,5.1,4.2)]
-# U.S. CPI, year over year, 2026 (BLS monthly releases). August released Sept 11;
-# September lands Oct 14.
-CPI=[(1,2.4),(2,2.4),(3,3.3),(4,3.8),(5,4.2),(6,3.5),(7,3.4),(8,3.4)]
 # RentCafe cost-of-living index, San Francisco vs the U.S. average (published Sept 2026).
 COL=[("Housing",156),("Utilities",47),("Transportation",41),("Groceries",16)]
 COL_OVERALL=64
@@ -737,7 +710,6 @@ def build():
     peak=max(mon,key=lambda x:x[1]); ratio0=zs['Sun']['y0']['price']/zs['Persistent Fog']['y0']['price']
     byA={name:{a:stt for a,stt in byA_} for (name,byA_,*_) in pages}
     sb=byA[CO].get("South Beach / Yerba Buena"); mb=byA[CO].get("Mission Bay")
-    loan=RENT_NOW/pmt(1,cv.RATE_NOW)
     pac=[x for x in s['top']+s['bot'] if 'Pacific / Presidio' in x[1]]; pacpct=sgn(pac[0][0]) if pac else "+7"
 
     css=mg.FONT_CSS+pt.CSS+f"""
