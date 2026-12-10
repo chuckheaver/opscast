@@ -117,7 +117,7 @@ def main():
     rates = sorted({6.10, 6.50, c3.MTG_NOW, 7.50})
     P = lambda price, r: c3.mtg_pmt(price * 0.8, r)
     cost = dict(
-        asOf=c3.AS_OF, survey=c3.SURVEY, medSfh=c3.MED_SFH, medCo=c3.MED_CO, propTax=c3.PROP_TAX,
+        asOf=c3.AS_OF, survey=c3.SURVEY, tsyAsOf=c3.TSY_AS_OF, medSfh=c3.MED_SFH, medCo=c3.MED_CO, propTax=c3.PROP_TAX,
         mtgNow=c3.MTG_NOW, tenNow=c3.TEN_NOW, twoNow=c3.TWO_NOW,
         payments=[dict(rate=r, sfh=P(c3.MED_SFH, r), co=P(c3.MED_CO, r)) for r in rates],
         spread=[dict(m=m, mtg=v, ten=t) for m, v, t in c3.spread_rows()],

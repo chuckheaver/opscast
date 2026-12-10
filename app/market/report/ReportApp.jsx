@@ -532,7 +532,7 @@ function Cost({ data }) {
           </svg>
           {tipEl}
         </HScroll>
-        <h3 className="mr-h3">The yield curve, {c.asOf}</h3>
+        <h3 className="mr-h3">The yield curve, {c.tsyAsOf}</h3>
         <div className="mr-curve">{c.curve.map(p => <div key={p.t}><b>{p.v.toFixed(2)}%</b><span>{p.t}</span></div>)}</div>
       </div>
       <div>

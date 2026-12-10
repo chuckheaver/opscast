@@ -116,7 +116,7 @@ export default function Page() {
 
         <section id="cost" className="mr-sec">
           <h2>The Cost of Ownership</h2>
-          <p className="mr-period">Rates as of {data.cost.asOf} (mortgage: Freddie Mac survey, {data.cost.survey})</p>
+          <p className="mr-period">Rates as of {data.cost.asOf}</p>
           <CostSection data={data} />
         </section>
 
@@ -128,7 +128,7 @@ export default function Page() {
             <li>Every sale counts, BMR units included; sales under $100K (parking, rentals, entry errors) and duplicate entries are left out. Median $/sf, Top $/sf and the Lowest 10 leave out sales with no square footage. * fewer than 10 sales.</li>
             <li>Sale vs list: monthly medians; the figure under each month is the change in the median sale from the same month last year. Days on market as reported; list-to-sale ratios use the final list price.</li>
             <li>Fog zones: daily summer fog hours from GOES satellite imagery; each sale counts in the zone at its address. Neighborhoods are where each home sits.</li>
-            <li>Cost of ownership: payments on the {`$${(data.cost.medSfh / 1e6).toFixed(2)}M`} SFH and {`$${(data.cost.medCo / 1e6).toFixed(2)}M`} Condo/TIC/Co-op medians with 20% down, principal and interest only. Foregone yield uses the 10-year Treasury; property tax at {(100 * data.cost.propTax).toFixed(2)}%. Treasury yields: U.S. Treasury daily par yield curve, month-end closes and the latest close; mortgage rate: Freddie Mac Primary Mortgage Market Survey, 30-year fixed, the last weekly survey of each month and the latest survey. Both are refreshed from the source with every update.</li>
+            <li>Cost of ownership: payments on the {`$${(data.cost.medSfh / 1e6).toFixed(2)}M`} SFH and {`$${(data.cost.medCo / 1e6).toFixed(2)}M`} Condo/TIC/Co-op medians with 20% down, principal and interest only. Foregone yield uses the 10-year Treasury; property tax at {(100 * data.cost.propTax).toFixed(2)}%. Treasury yields: U.S. Treasury daily par yield curve, month-end closes and the latest close ({data.cost.tsyAsOf}); mortgage rate: Freddie Mac Primary Mortgage Market Survey, 30-year fixed, the last weekly survey of each month and the latest survey ({data.cost.survey}). Both are refreshed from the source with every update.</li>
             <li>Report run {dateLong(data.run)}. Deemed reliable, not guaranteed.</li>
           </ul>
         </section>

@@ -418,7 +418,10 @@ def type_mirror(rows,w=470,h=168):
 # latest reading.
 _T=cv.NAT["treasury"]; _TL=_T["latest"]; _tld=datetime.date.fromisoformat(_TL["date"])
 _mld=datetime.date.fromisoformat(cv.NAT["mortgage"]["latest"]["date"])
-AS_OF=_tld.strftime("%b %-d, %Y"); AS_OF_SHORT=_tld.strftime("%b %-d"); SURVEY=_mld.strftime("%b %-d")
+# The page carries one date, the newer of the two sources; the charts and the
+# footnote name each source's own date.
+TSY_AS_OF=_tld.strftime("%b %-d, %Y"); TSY_SHORT=_tld.strftime("%b %-d"); SURVEY=_mld.strftime("%b %-d")
+AS_OF=max(_tld,_mld).strftime("%b %-d, %Y"); AS_OF_SHORT=max(_tld,_mld).strftime("%b %-d")
 def _trailing(series, key):
     """The last 12 month-ends before the latest reading's month, then the latest
     reading itself: [(label, value)], a year label on the first point and on January."""
@@ -429,7 +432,7 @@ def _trailing(series, key):
         d=datetime.date.fromisoformat(m["date"])
         out.append((d.strftime("%b'%y") if i==0 or d.month==1 else d.strftime("%b"), m[key]))
     return out
-TEN_Y=_trailing(_T["monthEnd"],"10 yr")+[(AS_OF_SHORT,_TL["10 yr"])]
+TEN_Y=_trailing(_T["monthEnd"],"10 yr")+[(TSY_SHORT,_TL["10 yr"])]
 CURVE=[(k,_TL[k]) for k in ("3 mo","2 yr","10 yr","30 yr")]
 TWO_NOW, TEN_NOW, MTG_NOW = _TL["2 yr"], _TL["10 yr"], cv.RATE_NOW
 def spread_rows():
@@ -439,7 +442,7 @@ def spread_rows():
     tt={m["month"]:m["10 yr"] for m in _T["monthEnd"]}
     cur=_tld.strftime("%Y-%m"); ks=[k for k in sorted(tt) if k<cur and k in mm][-11:]
     rows=[(datetime.date.fromisoformat(k+"-01").strftime("%b'%y" if i==0 or k.endswith("-01") else "%b"),mm[k],tt[k]) for i,k in enumerate(ks)]
-    return rows+[(AS_OF_SHORT,MTG_NOW,TEN_NOW)]
+    return rows+[(AS_OF_SHORT,MTG_NOW,TEN_NOW)]   # the latest of each
 def _ytd_medians():
     """Year-to-date SFH and Condo/TIC/Co-op medians, same window as the report, so the
     payment example always prices the typical home of the current data."""
@@ -912,13 +915,13 @@ def build():
     cost_at=len(o)                        # The Cost of Ownership prints last (see build's end)
     o.append(f"""<div class='page'><div class='mast'><div><div class='t'>The Cost of Ownership</div>
       <div class='p'>Rates as of {AS_OF}</div></div>
-      <div class='by'>Chuck Heaver · Vanguard Properties<br>Closed sales · rates as of {AS_OF_SHORT} (mortgage: {SURVEY} survey)</div></div>""")
+      <div class='by'>Chuck Heaver · Vanguard Properties<br>Closed sales · rates as of {AS_OF_SHORT}</div></div>""")
     o.append("<div class='cols'>")
     o.append(f"""<div class='col'><h2 class='band'>The Financed Buyer</h2>
       <h2>The Cost of Financing an Average Home</h2>
       <table class='top'><tr><th class='l'>30-yr rate</th><th>SFH median</th><th>vs 6.10%</th><th>Condo/TIC/Co-op median</th><th>vs 6.10%</th></tr>{rate_rows}</table>
       <h2 style='margin-top:6px'>30-yr Mortgage vs 10-yr Treasury</h2>{spread_chart(h=140)}
-      <h2 style='margin-top:5px'>The Yield Curve, {AS_OF_SHORT}</h2>{curve_chart(w=470,h=92)}</div>""")
+      <h2 style='margin-top:5px'>The Yield Curve, {TSY_SHORT}</h2>{curve_chart(w=470,h=92)}</div>""")
     o.append(f"""<div class='col'><h2 class='band'>The Cash Buyer</h2>
       <h2>Over $5M — Sales by Month, 20{py} vs 20{yy}</h2>
       {lux_chart(mo.year,h=190,through=mo.month)}
@@ -931,7 +934,7 @@ def build():
         <li class='tot'>Total <b>${round(8e6*TEN_NOW/100,-3)+8e6*PROP_TAX:,.0f}</b></li>
       </ul></div>""")
     o.append("</div>")
-    o.append(f"""<div class='foot'><span>Monthly payment on the {M(MED_SFH)} SFH and {M(MED_CO)} Condo/TIC/Co-op medians with 20% down; principal and interest only. Foregone yield uses the 10-year Treasury; property tax at {100*PROP_TAX:.2f}%. Insurance, upkeep and illiquidity are additional. Rates: U.S. Treasury daily par yield curve (month-end closes, latest {AS_OF_SHORT}); Freddie Mac PMMS 30-yr fixed (last survey of each month, latest {SURVEY}).</span><span>page 4 / 9</span></div></div>""")
+    o.append(f"""<div class='foot'><span>Monthly payment on the {M(MED_SFH)} SFH and {M(MED_CO)} Condo/TIC/Co-op medians with 20% down; principal and interest only. Foregone yield uses the 10-year Treasury; property tax at {100*PROP_TAX:.2f}%. Insurance, upkeep and illiquidity are additional. Rates: U.S. Treasury daily par yield curve (month-end closes, latest {TSY_SHORT}); Freddie Mac PMMS 30-yr fixed (last survey of each month, latest {SURVEY}).</span><span>page 4 / 9</span></div></div>""")
 
     cost_end=len(o)
     # ── PAGE 5 — the neighborhoods ───────────────────────────────────────
