@@ -89,10 +89,7 @@ export default function Landing() {
     { key: "duplex", title: SEG.duplex.label, rows: segRows("duplex") },
     { key: "condo", title: SEG.condo.label, rows: segRows("condo") },
     { key: "other", title: SEG.other.label, rows: segRows("other") },
-    { key: "all", title: "All sales", rows: [
-      { label: "Volume", now: `$${(m.volume / 1e9).toFixed(2)}B`, then: `$${(p.volume / 1e9).toFixed(2)}B`, chg: pct(m.volume, p.volume), big: true },
-      { label: "Units sold", now: num(m.n), then: num(p.n), chg: pct(m.n, p.n), big: true },
-    ] },
+    { key: "all", title: "All sales", rows: segRows("all") },
   ];
 
   return (

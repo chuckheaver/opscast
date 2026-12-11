@@ -113,6 +113,7 @@ const marketFor = rows => ({
   condo: seg(rows, r => r.seg === "condo"),
   duplex: seg(rows, r => r.seg === "duplex"),
   other: seg(rows, r => r.seg === "other"),
+  all: seg(rows, () => true),     // the All sales box: every category together
   volume: rows.reduce((a, r) => a + r.price, 0),
   n: rows.length,
 });

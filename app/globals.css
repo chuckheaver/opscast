@@ -4854,8 +4854,6 @@ a.fog-topbar-lbl:hover { text-decoration: underline; }
   font-size: 16px; line-height: 1.2; white-space: nowrap; text-align: right; }
 .lp-sbox-big .lp-sbox-v { font-size: clamp(18px, 1.45vw, 21px); }
 .lp-sbox-all { display: flex; flex-direction: column; }
-/* Every row on one line: "Label: change", then this year and last year. */
-.lp-sbox-all .lp-sbox-r { padding: 8px 0; }
 /* Five across only when the band is wide enough for every row to stay on one
    line (the home page and the narrower Market Stats column alike). */
 .lp-stats { container-type: inline-size; }

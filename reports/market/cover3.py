@@ -672,8 +672,7 @@ def site_kpis():
                 ("DOM",rnd(a["dom"]),rnd(b["dom"]),unit(a["dom"],b["dom"],"day","days"),False),
                 ("Sold vs List",f"{rnd(a['saleToList'])}%",f"{rnd(b['saleToList'])}%",unit(a["saleToList"],b["saleToList"],"pt","pts"),False)]
     boxes=[("sfh","SFH",seg("sfh")),("duplex","Duplex",seg("duplex")),("condo","Condo / TIC / Co-op",seg("condo")),("other","Other (Tri+)",seg("other")),
-           ("all","All sales",[("Volume",f"${m['volume']/1e9:.2f}B",f"${p['volume']/1e9:.2f}B",pct(m["volume"],p["volume"]),True),
-                               ("Units sold",f"{m['n']:,}",f"{p['n']:,}",pct(m["n"],p["n"]),True)])]
+           ("all","All sales",seg("all"))]
     d=datetime.date.fromisoformat(L["market"]["through"])
     through=d.strftime("%b %-d, %Y").replace("Sep ","Sept ")
     yy,py=L["market"]["year"][2:],L["market"]["priorYear"][2:]
@@ -727,7 +726,6 @@ def build():
     .sbx-v {{ font-family:Georgia,'Times New Roman',serif; font-weight:700; color:#CEE2E6; font-size:9.6px; line-height:1.2; white-space:nowrap; text-align:right; }}
     .sbx-v span {{ margin-left:0.44em; font-size:0.66em; font-weight:600; color:rgba(255,255,255,0.50); }}
     .sbx-r.big .sbx-v {{ font-size:13px; }}
-    .sbx-all .sbx-r {{ padding:4px 0; }}
     .kpi {{ flex:1; min-width:0; background:{NAV_LT}; border-radius:8px; padding:10px 8px 11px; border-left:5px solid {GOLD_MID}; text-align:center; display:flex; flex-direction:column; justify-content:space-between; height:62px; }}
     .kl {{ font-size:8.6px; color:{INK}; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }}
     .kv {{ font-family:Georgia,'Bitstream Charter','Liberation Serif',serif; font-size:22px; font-weight:700; letter-spacing:-0.6px; line-height:1; margin:0; color:{NAV}; white-space:nowrap; font-variant-numeric:tabular-nums; }}

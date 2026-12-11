@@ -34,7 +34,6 @@
 .sheetA .sbx-v { font-family:Georgia,'Times New Roman',serif; font-weight:700; color:#CEE2E6; font-size:9.6px; line-height:1.2; white-space:nowrap; text-align:right; }
 .sheetA .sbx-v span { margin-left:0.44em; font-size:0.66em; font-weight:600; color:rgba(255,255,255,0.50); }
 .sheetA .sbx-r.big .sbx-v { font-size:13px; }
-.sheetA .sbx-all .sbx-r { padding:4px 0; }
 .sheetA .kpi { flex:1; min-width:0; background:#E4EEF0; border-radius:8px; padding:10px 8px 11px; border-left:5px solid #E9BC3F; text-align:center; display:flex; flex-direction:column; justify-content:space-between; height:62px; }
 .sheetA .kl { font-size:8.6px; color:#131A25; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .sheetA .kv { font-family:Georgia,'Bitstream Charter','Liberation Serif',serif; font-size:22px; font-weight:700; letter-spacing:-0.6px; line-height:1; margin:0; color:#203C5F; white-space:nowrap; font-variant-numeric:tabular-nums; }
