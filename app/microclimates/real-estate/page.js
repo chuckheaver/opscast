@@ -32,7 +32,7 @@ export default function Page() {
       <SiteFooter note={<>{data.fogNote} Sales: SFAR MLS closed sales, Jan 1 – {dateLong(data.through)}, against the same stretch of {data.year - 1}, each counted by the fog
         zone at the property and by the neighborhood it sits in — not a valuation of any property. SFH = Single Family Residence, Halfplex and 2 Houses on Lot; Duplex = Duplex;
         Other (Tri+) = triplexes, fourplexes, 5+ units and the other types. Sold = median sale price; Units sold = closed sales; Volume = total of sale prices; DOM = median days on market; Sold vs List = median sale price as a percentage of list price. $/sf uses only sales with reported square footage. Est. °F is a
-        typical summer afternoon high, estimated from fog hours; weather and climate figures are approximations. vs {data.year - 1} is shown where both years have 3+ sales.
+        typical summer afternoon high, estimated from fog hours; weather and climate figures are approximations. A neighborhood&rsquo;s change from {data.year - 1} is shown where both years have 3+ sales.
         Deemed reliable, not guaranteed.</>} />
     </div>
   );

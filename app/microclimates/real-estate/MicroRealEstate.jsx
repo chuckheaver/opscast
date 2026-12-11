@@ -21,8 +21,6 @@ const volShort = v => (v == null ? "—" : v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B
 // The change after a box row's label, as on the By the Numbers boxes.
 const pctChg = (a, b) => (a == null || !b ? null : `${a / b - 1 >= 0 ? "+" : ""}${Math.round((a / b - 1) * 100)}%`);
 const unit = (a, b, one, many) => (a == null || b == null ? null : `${a - b >= 0 ? "+" : ""}${Math.round(a - b)} ${Math.abs(Math.round(a) - Math.round(b)) === 1 ? one : many}`);
-const chg = (a, b) => (a != null && b ? 100 * (a / b - 1) : null);
-const sgn = v => (v == null ? "—" : `${v >= 0 ? "+" : ""}${Math.round(v)}%`);
 
 // A neighborhood's figures for one category: [n, price, avg, ppsf, dom, pctList, volume], this year (a) and last (b).
 const S = (h, cat) => h.s[cat] || { a: [0], b: [0] };
@@ -35,11 +33,13 @@ const METRICS = [
   { k: "dom", label: "DOM", val: a => a[4], lab: v => num(v) },
   { k: "pl", label: "Sold vs List", val: a => a[5], lab: v => pct(v) },
 ];
-// A box's rows: this year, last year beside it, the change after the label.
-const boxRows = (a, b) => [
+// A box's rows: this year, last year beside it, the change after the label
+// (left off where either year has fewer than 3 sales).
+const boxRows = (a, b) => (a[0] >= 3 && b[0] >= 3 ? boxRows6(a, b) : boxRows6(a, b).map(r => ({ ...r, chg: null })));
+const boxRows6 = (a, b) => [
   { label: "Sold", now: money(a[1]), then: money(b[1]), chg: pctChg(a[1], b[1]), big: true },
   { label: "Units sold", now: num(a[0]), then: num(b[0]), chg: pctChg(a[0], b[0]) },
-  { label: "Volume", now: vol(a[6]), then: vol(b[6]), chg: pctChg(a[6], b[6]) },
+  { label: "Volume", now: a[0] ? vol(a[6]) : "—", then: b[0] ? vol(b[6]) : "—", chg: pctChg(a[6], b[6]) },
   { label: "$/sf", now: usd(a[3]), then: usd(b[3]), chg: pctChg(a[3], b[3]) },
   { label: "DOM", now: num(a[4]), then: num(b[4]), chg: unit(a[4], b[4], "day", "days") },
   { label: "Sold vs List", now: pct(a[5]), then: pct(b[5]), chg: unit(a[5], b[5], "pt", "pts") },
@@ -68,7 +68,7 @@ export default function MicroRealEstate({ data, guides }) {
   const rows = useMemo(() => data.hoods.map(hd => {
     const { a, b } = S(hd, cat);
     return { hd, a, b, v: M.val(a), name: hd.name, zone: hd.zone, temp: hd.temp, hours: hd.hours,
-             n: a[0], price: a[1], ppsf: a[3], dom: a[4], pl: a[5], vs: a[0] >= 3 && b[0] >= 3 ? chg(a[1], b[1]) : null };
+             n: a[0], price: a[1], ppsf: a[3], dom: a[4], pl: a[5] };
   }), [data, cat, M]);
   const byName = useMemo(() => Object.fromEntries(rows.map(r => [r.name, r])), [rows]);
   const visible = r => !fog || on[r.zone];
@@ -114,6 +114,13 @@ export default function MicroRealEstate({ data, guides }) {
   const hov = tip && byName[tip.name];
   const cur = sel && byName[sel];
 
+  const box = (a, b) => boxRows(a, b).map(row => (
+    <span className={`lp-sbox-r${row.big ? " lp-sbox-big" : ""}`} key={row.label}>
+      <span className="lp-sbox-l">{row.label}{row.chg ? <>: <b>{row.chg}</b></> : null}</span>
+      <span className="lp-sbox-v">{row.now}<span className="lp-stat-prior">{row.then}</span></span>
+    </span>
+  ));
+
   const zoneCard = (z, i) => {
     const g = data.grid[cat][z.name];
     return (
@@ -122,12 +129,7 @@ export default function MicroRealEstate({ data, guides }) {
         <span className="mre-zk" style={{ background: z.fill, color: z.ink }}>{z.k}</span>
         <b>{z.name}</b>
         <small>{z.count} neighborhoods · {z.temp[0]}–{z.temp[1]}°F</small>
-        {boxRows(g.y1, g.y0).map(row => (
-          <span className={`lp-sbox-r${row.big ? " lp-sbox-big" : ""}`} key={row.label}>
-            <span className="lp-sbox-l">{row.label}{row.chg ? <>: <b>{row.chg}</b></> : null}</span>
-            <span className="lp-sbox-v">{row.now}<span className="lp-stat-prior">{row.then}</span></span>
-          </span>
-        ))}
+        {box(g.y1, g.y0)}
       </button>
     );
   };
@@ -210,19 +212,12 @@ export default function MicroRealEstate({ data, guides }) {
             </div>
             <p className="mre-sm">{cur.temp}°F typical summer afternoon · {cur.hours} fog hours a day</p>
             <span className="mre-mix" aria-hidden="true">{data.zones.map(z => <i key={z.name} style={{ width: `${100 * (cur.hd.mix[z.name] || 0)}%`, background: z.fill }} />)}</span>
-            <table className="mre-st">
-              <thead><tr><th className="l">{data.year} (last year lighter)</th><th># Sold</th><th>Median price</th><th>vs {data.year - 1}</th><th>$/sf</th><th>DOM</th></tr></thead>
-              <tbody>{data.cats.map(c => {
-                const { a, b } = S(cur.hd, c.key);
-                return (
-                  <tr key={c.key} className={c.key === cat ? "cur" : ""}>
-                    <td className="l"><button type="button" onClick={() => setCat(c.key)}>{c.short || c.label}</button></td>
-                    <td>{num(a[0])}<i>{num(b[0])}</i></td><td>{money(a[1])}<i>{money(b[1])}</i></td>
-                    <td>{a[0] >= 3 && b[0] >= 3 ? sgn(chg(a[1], b[1])) : "—"}</td><td>{usd(a[3])}<i>{usd(b[3])}</i></td><td>{num(a[4])}<i>{num(b[4])}</i></td>
-                  </tr>
-                );
-              })}</tbody>
-            </table>
+            <div className="mre-ptabs" role="tablist" aria-label="Sales category">
+              {data.cats.map(c => (
+                <button key={c.key} role="tab" type="button" aria-selected={cat === c.key} className={cat === c.key ? "on" : ""} onClick={() => setCat(c.key)}>{c.short || c.label}</button>
+              ))}
+            </div>
+            <div className="mre-pbox">{box(cur.a, cur.b)}</div>
             <div className="mre-links">
               <Link href={`/fog?${new URLSearchParams({ hood: cur.name, details: "all" })}`}>Sold homes on the map →</Link>
               {guides[cur.name] ? <Link href={`/neighborhoods/${guides[cur.name]}`}>Neighborhood guide →</Link> : null}
