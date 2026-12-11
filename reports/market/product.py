@@ -57,7 +57,9 @@ def top_hood(rows):
         if r["hood"]: c.setdefault(r["hood"], []).append(r)
     if not c: return None
     h, v = max(c.items(), key=lambda kv: (len(kv[1]), kv[0]))
-    return {"hood": h, "n": len(v), "price": med([r["price"] for r in v]), "share": len(v) / len(rows)}
+    t = max(v, key=lambda r: r["price"])                 # the top sale IN that neighborhood
+    return {"hood": h, "n": len(v), "price": med([r["price"] for r in v]), "share": len(v) / len(rows),
+            "top": {"addr": t["addr"], "price": t["price"], "date": t["date"]}}
 
 
 def chg(a, b):

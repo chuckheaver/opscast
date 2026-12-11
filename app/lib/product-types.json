@@ -159,7 +159,12 @@
     "hood": "Outer Sunset",
     "n": 250,
     "price": 1906500.0,
-    "share": 0.11241007194244604
+    "share": 0.11241007194244604,
+    "top": {
+     "addr": "2026 Great HIghway Hwy",
+     "price": 5250000.0,
+     "date": "2026-04-01"
+    }
    },
    "topSale": {
     "addr": "20 Cherry St",
@@ -309,7 +314,12 @@
     "hood": "Outer Richmond",
     "n": 33,
     "price": 2028888.0,
-    "share": 0.10749185667752444
+    "share": 0.10749185667752444,
+    "top": {
+     "addr": "2750 Cabrillo St",
+     "price": 4995000.0,
+     "date": "2026-05-15"
+    }
    },
    "topSale": {
     "addr": "1629 Taylor St",
@@ -462,7 +472,12 @@
     "hood": "South of Market",
     "n": 274,
     "price": 875000.0,
-    "share": 0.1128500823723229
+    "share": 0.1128500823723229,
+    "top": {
+     "addr": "488 Folsom St #5502",
+     "price": 10500000.0,
+     "date": "2026-04-24"
+    }
    },
    "topSale": {
     "addr": "488 Folsom St #5502",
@@ -613,7 +628,12 @@
     "hood": "Mission",
     "n": 24,
     "price": 889500.0,
-    "share": 0.07868852459016394
+    "share": 0.07868852459016394,
+    "top": {
+     "addr": "725 Shotwell St",
+     "price": 3000000.0,
+     "date": "2026-05-28"
+    }
    },
    "topSale": {
     "addr": "1854 Jefferson St",
@@ -763,7 +783,12 @@
     "hood": "Nob Hill",
     "n": 21,
     "price": 1750000.0,
-    "share": 0.25609756097560976
+    "share": 0.25609756097560976,
+    "top": {
+     "addr": "1333 Jones St #1606",
+     "price": 3600000.0,
+     "date": "2026-07-02"
+    }
    },
    "topSale": {
     "addr": "2500 Steiner St #9",
@@ -917,7 +942,12 @@
     "hood": "Mission",
     "n": 30,
     "price": 1805000.0,
-    "share": 0.07614213197969544
+    "share": 0.07614213197969544,
+    "top": {
+     "addr": "3140 21st St",
+     "price": 9000000.0,
+     "date": "2026-11-20"
+    }
    },
    "topSale": {
     "addr": "1690 Broadway",
@@ -962,7 +992,12 @@
     "hood": "Mission",
     "n": 9,
     "price": 1128000.0,
-    "share": 0.08411214953271028
+    "share": 0.08411214953271028,
+    "top": {
+     "addr": "2977-2979 21st St",
+     "price": 2300000.0,
+     "date": "2026-05-11"
+    }
    }
   },
   {
@@ -999,7 +1034,12 @@
     "hood": "Mission",
     "n": 9,
     "price": 1800000.0,
-    "share": 0.10227272727272728
+    "share": 0.10227272727272728,
+    "top": {
+     "addr": "3283 25th St",
+     "price": 2400000.0,
+     "date": "2026-06-08"
+    }
    }
   },
   {
@@ -1036,7 +1076,12 @@
     "hood": "Pacific Heights",
     "n": 11,
     "price": 3700000.0,
-    "share": 0.06285714285714286
+    "share": 0.06285714285714286,
+    "top": {
+     "addr": "1690 Broadway",
+     "price": 35300000.0,
+     "date": "2026-05-06"
+    }
    }
   },
   {
@@ -1105,7 +1150,12 @@
     "hood": "Pacific Heights",
     "n": 2,
     "price": 4985700.0,
-    "share": 0.1111111111111111
+    "share": 0.1111111111111111,
+    "top": {
+     "addr": "3016 Jackson St",
+     "price": 6200000.0,
+     "date": "2026-05-29"
+    }
    }
   },
   {
@@ -1142,7 +1192,12 @@
     "hood": "Outer Richmond",
     "n": 1,
     "price": 1625000.0,
-    "share": 0.16666666666666666
+    "share": 0.16666666666666666,
+    "top": {
+     "addr": "735-737 42nd Ave",
+     "price": 1625000.0,
+     "date": "2026-05-04"
+    }
    }
   }
  ],

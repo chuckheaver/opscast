@@ -396,7 +396,7 @@ function Grids({ data, onDrill }) {
   );
   const head = (first, sortable) => (
     <>
-      <tr className="grp"><th rowSpan="2" className="l">{sortable ? sortBtn("name", "y1", first) : first}</th>{mets.map(m => <th key={m.k} colSpan="4" className="g1">{m.label}</th>)}</tr>
+      <tr className="grp"><th rowSpan="2" className="l">{first}</th>{mets.map(m => <th key={m.k} colSpan="4" className="g1">{m.label}</th>)}</tr>
       <tr>{mets.map(m => WINS.map((w, j) => <th key={m.k + w} className={`${j === 0 ? "g1" : ""} ${w[0] === "y" ? "ytd" : ""}`}>{sortable ? sortBtn(m.k, w, lab[w]) : lab[w]}</th>))}</tr>
     </>
   );
@@ -457,18 +457,19 @@ function Grids({ data, onDrill }) {
       <HScroll className="dv-scroll-x">
         <table className="dv-t mr-grid">
           <thead>
-            {head(stacked ? "Type / Neighborhood" : "Neighborhood", true)}
-            {stacked ? null : typeRow(segs[0], "All San Francisco (pooled)")}
+            {head("", true)}
+            {stacked ? null : typeRow(segs[0], segs[0].label)}
           </thead>
           {segs.map(sg => (
             <tbody key={sg.k}>
-              {stacked ? typeRow(sg, `${sg.label} · All San Francisco`) : null}
+              {stacked ? typeRow(sg, sg.label) : null}
               {shown(sg.k) ? hoodRows(sg) : null}
             </tbody>
           ))}
         </table>
       </HScroll>
       {notes.length ? <p className="mr-note">{notes.map(r => <span key={r.name + r.note.join(" ")}>† {r.name}: {r.note.join(" ")} </span>)}</p> : null}
+      <p className="mr-note">Each type&apos;s first row is all of San Francisco.</p>
       {order === "zone" ? <p className="mr-note">Microclimate: a fog zone&apos;s row counts every sale at an address in that zone; each neighborhood is listed under the zone covering most of it.</p> : null}
     </>
   );

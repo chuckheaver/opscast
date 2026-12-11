@@ -68,7 +68,7 @@ export default function ProductTables({ data, headings = true }) {
             <thead><tr><th>Type</th><th>Neighborhood</th><th>Units sold</th><th>Share of type</th><th>Median price</th><th>Top sale</th><th>Top sale address</th></tr></thead>
             <tbody>{G.filter(g => g.topHood).map(g => (
               <tr key={g.key}><th scope="row">{g.label}</th><td><Link href={mapHref(g.topHood.hood)}>{g.topHood.hood}</Link></td><td>{n(g.topHood.n)}</td>
-                <td>{Math.round(100 * g.topHood.share)}%</td><td>{m(g.topHood.price)}</td><td>{m(g.topSale.price)}</td><td>{g.topSale.addr}</td></tr>
+                <td>{Math.round(100 * g.topHood.share)}%</td><td>{m(g.topHood.price)}</td><td>{m(g.topHood.top.price)}</td><td>{g.topHood.top.addr}</td></tr>
             ))}</tbody>
           </table></HScroll>
         </section>
