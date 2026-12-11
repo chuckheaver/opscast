@@ -30,7 +30,7 @@ const METRICS = [
   { k: "n", label: "Units sold", val: a => (a[0] ? a[0] : null), lab: v => num(v) },
   { k: "vol", label: "Volume", val: a => (a[0] ? a[6] : null), lab: v => volShort(v) },
   { k: "ppsf", label: "$/sf", val: a => a[3], lab: v => usd(v) },
-  { k: "dom", label: "DOM", val: a => a[4], lab: v => num(v) },
+  { k: "dom", label: "DOM", val: a => a[4], lab: v => num(v), low: true },
   { k: "pl", label: "Sold vs List", val: a => a[5], lab: v => pct(v) },
 ];
 // A box's rows: this year, last year beside it, the change after the label
@@ -104,12 +104,34 @@ export default function MicroRealEstate({ data, guides }) {
   };
   const pick = name => { if (!drag.current?.moved) setSel(s => (s === name ? null : name)); };
 
+  // The ten hottest neighborhoods for the stat shown (highest; fewest days for DOM),
+  // among those with 3+ sales, get labels stepping down in size from #1 to #10.
+  const top = useMemo(() => {
+    const c = rows.filter(r => visible(r) && r.v != null && r.n >= 3)
+      .sort((a, b) => (M.low ? a.v - b.v : b.v - a.v) || a.name.localeCompare(b.name)).slice(0, 10);
+    return Object.fromEntries(c.map((r, i) => [r.name, i]));
+  }, [rows, M, on, fog]);    // eslint-disable-line react-hooks/exhaustive-deps
   const lab = r => {                                              // label for a neighborhood on the map, if it fits
     if (!visible(r) || r.v == null) return null;
     const text = M.lab(r.v);
+    const rank = top[r.name];
+    if (rank != null) { const b = bigAt[r.name]; return { text, fs: b.fs, rank, dx: b.x - r.hd.x, dy: b.y - r.hd.y }; }
     const fs = Math.min(7.5, (r.hd.depth * 2.1) / (0.56 * text.length));
-    return fs * view.z >= 3.4 ? { text, fs } : null;
+    if (fs * view.z < 3.4) return null;
+    const box = { x: r.hd.x, y: r.hd.y, w: 0.56 * fs * text.length / 2, h: fs * 0.6 };
+    return bigBoxes.some(b => Math.abs(b.x - box.x) < b.w + box.w && Math.abs(b.y - box.y) < b.h + box.h) ? null : { text, fs };
   };
+  // Where the top ten's labels sit, so a smaller label never pokes out from under one.
+  // Placed #1 first; a lower-ranked one that would overlap is nudged above or below it.
+  const bigBoxes = [], bigAt = {};
+  rows.filter(r => top[r.name] != null && visible(r)).sort((a, b) => top[a.name] - top[b.name]).forEach(r => {
+    const fs = (14 - top[r.name] * 0.6) / Math.sqrt(view.z), n = M.lab(r.v).length;
+    const b = { x: r.hd.x, y: r.hd.y, w: 0.56 * fs * n / 2 + fs * 0.2, h: fs * 0.6, fs };
+    const hit = () => bigBoxes.find(o => Math.abs(o.x - b.x) < o.w + b.w && Math.abs(o.y - b.y) < o.h + b.h);
+    for (let o = hit(), k = 0; o && k < 4; o = hit(), k++) b.y = o.y + (r.hd.y >= o.y ? 1 : -1) * (o.h + b.h + 0.5);
+    bigBoxes.push(b); bigAt[r.name] = b;
+  });
+  const byRank = [...rows].sort((a, b) => (top[b.name] ?? 99) - (top[a.name] ?? 99));   // the top ten drawn last, #1 on top
 
   const hov = tip && byName[tip.name];
   const cur = sel && byName[sel];
@@ -176,9 +198,10 @@ export default function MicroRealEstate({ data, guides }) {
               {hov && hov.name !== sel && <path d={hov.hd.d} fill="none" stroke="#203C5F" strokeWidth={1.4 / view.z ** 0.6} strokeLinejoin="round" style={{ pointerEvents: "none" }} />}
             </g>
             <g style={{ pointerEvents: "none" }} fontFamily="Lato, Helvetica, Arial, sans-serif" fontWeight="700" textAnchor="middle">
-              {rows.map(r => {
+              {byRank.map(r => {
                 const L = lab(r);
-                return L ? <text key={r.name} x={r.hd.x} y={r.hd.y + L.fs * 0.36} fontSize={L.fs} fill="#131A25" stroke="#fff" strokeWidth={L.fs * 0.32} paintOrder="stroke" strokeLinejoin="round">{L.text}</text> : null;
+                return L ? <text key={r.name} x={r.hd.x + (L.dx || 0)} y={r.hd.y + (L.dy || 0) + L.fs * 0.36} fontSize={L.fs} fontWeight={L.rank != null ? 900 : 700} fill={L.rank != null ? "#9A1B12" : "#131A25"}
+                  stroke="#fff" strokeWidth={L.fs * (L.rank != null ? 0.36 : 0.32)} paintOrder="stroke" strokeLinejoin="round">{L.text}</text> : null;
               })}
             </g>
             <g transform={`translate(${vx + vw - 70 / view.z},${vy + vh - 22 / view.z}) scale(${1 / view.z})`} style={{ pointerEvents: "none" }}>
@@ -201,7 +224,7 @@ export default function MicroRealEstate({ data, guides }) {
               <span>{hov.n ? <>{money(hov.price)} · {usd(hov.ppsf)}/sf · {hov.n} sold</> : "No sales yet this year"}</span>
             </div>
           )}
-          {!fog && <div className="mre-key"><span>Lower</span><i /><span>Higher {M.label.toLowerCase()}</span></div>}
+          {!fog && <div className="mre-key"><span>Lower</span><i /><span>Higher {M.label}</span></div>}
         </div>
 
         {cur ? (
