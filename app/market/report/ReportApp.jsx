@@ -355,11 +355,14 @@ function tone(st, w, m) {
 // SFAR's Realtor Districts; a neighborhood's code ("5c") starts with its district.
 const DISTRICTS = { 1: "Northwest", 2: "Central West", 3: "Southwest", 4: "Twin Peaks West", 5: "Central", 6: "Central North", 7: "North", 8: "Northeast", 9: "Central East", 10: "Southeast" };
 const distOf = code => parseInt(code, 10) || 99;
+// Fog zones, sunniest first; a neighborhood is listed under the zone covering most of it.
+const ZONE_ORDER = ["Sun", "Transition", "Fog", "Persistent Fog"];
+const zoneOf = r => { const i = ZONE_ORDER.indexOf(r.zone); return i < 0 ? 99 : i; };
 
 function Grids({ data, onDrill }) {
   const [seg, setSeg] = useState("all");          // "all" stacks the four types; or one type's key
   const [open, setOpen] = useState(() => new Set());   // types opened in the stacked view
-  const [order, setOrder] = useState("hood");     // "hood" A–Z, or "district" grouped by Realtor District
+  const [order, setOrder] = useState("hood");     // "hood" A–Z, "district" grouped by Realtor District, or "zone" grouped by fog zone
   const [metric, setMetric] = useState("all");
   const [q, setQ] = useState("");
   const [sort, setSort] = useState({ k: "name", w: "y1", dir: 1 });
@@ -372,6 +375,7 @@ function Grids({ data, onDrill }) {
     const r = grid(k).rows.filter(x => !q || x.name.toLowerCase().includes(q.toLowerCase()));
     r.sort((a, b) => {
       if (order === "district" && distOf(a.code) !== distOf(b.code)) return distOf(a.code) - distOf(b.code);
+      if (order === "zone" && zoneOf(a) !== zoneOf(b)) return zoneOf(a) - zoneOf(b);
       if (sort.k === "name") return order === "district" ? sort.dir * a.code.localeCompare(b.code, "en", { numeric: true }) : sort.dir * a.name.localeCompare(b.name);
       const x = a.st[sort.w][sort.k], y = b.st[sort.w][sort.k];
       if (x == null && y == null) return 0;
@@ -417,12 +421,22 @@ function Grids({ data, onDrill }) {
         </tr>
       );
     })() : null}
+    {order === "zone" && (k === 0 || zoneOf(rows[k - 1]) !== zoneOf(r)) ? (() => {
+      const zi = grid(sg.k).zones.findIndex(z => z.name === r.zone), z = grid(sg.k).zones[zi];
+      const n = rows.filter(x => x.zone === r.zone).length;
+      return z ? (
+        <tr className="dv-dist mr-zrow dv-hit" onClick={() => drill(sg.k, `${z.name} zone`, s => s.z === z.name)}>
+          <td className="l"><span className="mr-zone" style={{ background: z.color }}>{zi + 1}</span>{z.name}<small>{n} neighborhoods</small></td>
+          {cells(z.st)}
+        </tr>
+      ) : null;
+    })() : null}
     <tr className="dv-hit" onClick={() => drill(sg.k, r.name, s => s.h === r.name)}>
       <td className="l"><button type="button" className="dv-n" onClick={e => { e.stopPropagation(); drill(sg.k, r.name, s => s.h === r.name); }}>{r.name}{r.note ? "†" : ""}</button> <small>{r.code}</small></td>
       {cells(r.st)}
     </tr>
   </Fragment>));
-  const notes = segs.flatMap(sg => grid(sg.k).rows.filter(r => r.note).map(r => ({ ...r, key: sg.k + r.name })));
+  const notes = [...new Map(segs.flatMap(sg => grid(sg.k).rows.filter(r => r.note).map(r => [r.name + r.note.join(" "), r]))).values()];
   return (
     <>
       <div className="mr-fig-top mr-grid-ctl">
@@ -431,7 +445,7 @@ function Grids({ data, onDrill }) {
           <option value="all">All measures</option>
           {METRICS.map(m => <option key={m.k} value={m.k}>{m.label}</option>)}
         </select>
-        <Tabs value={order} onChange={setOrder} label="Order" items={[{ k: "hood", label: "Neighborhood" }, { k: "district", label: "Realtor District" }]} />
+        <Tabs value={order} onChange={setOrder} label="Order" items={[{ k: "hood", label: "Neighborhood" }, { k: "district", label: "Realtor District" }, { k: "zone", label: "Microclimate" }]} />
         <input type="search" placeholder="Find a neighborhood" value={q} onChange={e => setQ(e.target.value)} aria-label="Find a neighborhood" />
       </div>
       {stacked ? (
@@ -454,26 +468,8 @@ function Grids({ data, onDrill }) {
           ))}
         </table>
       </HScroll>
-      <h3 className="mr-h3">By fog zone</h3>
-      <HScroll className="dv-scroll-x">
-        <table className="dv-t mr-grid">
-          <thead>
-            {head(stacked ? "Type / Fog zone" : "Fog zone", false)}
-            {stacked ? null : <tr className="city"><td className="l">Total — all zones</td>{cells(grid(segs[0].k).total)}</tr>}
-          </thead>
-          {segs.map(sg => (
-            <tbody key={sg.k}>
-              {stacked ? typeRow(sg, `${sg.label} · all zones`) : null}
-              {shown(sg.k) ? grid(sg.k).zones.map((z, i) => (
-                <tr key={z.name} className="dv-hit" onClick={() => drill(sg.k, `${z.name} zone`, s => s.z === z.name)}>
-                  <td className="l"><span className="mr-zone" style={{ background: z.color }}>{i + 1}</span>{z.name}</td>{cells(z.st)}
-                </tr>
-              )) : null}
-            </tbody>
-          ))}
-        </table>
-      </HScroll>
-      {notes.length ? <p className="mr-note">{notes.map(r => <span key={r.key}>† {r.name}: {r.note.join(" ")} </span>)}</p> : null}
+      {notes.length ? <p className="mr-note">{notes.map(r => <span key={r.name + r.note.join(" ")}>† {r.name}: {r.note.join(" ")} </span>)}</p> : null}
+      {order === "zone" ? <p className="mr-note">Microclimate: a fog zone&apos;s row counts every sale at an address in that zone; each neighborhood is listed under the zone covering most of it.</p> : null}
     </>
   );
 }

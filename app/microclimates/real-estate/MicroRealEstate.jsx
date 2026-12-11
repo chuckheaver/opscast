@@ -2,14 +2,13 @@
 
 // Prices by microclimate, interactive. The report's Heat Map and "Microclimates
 // and Real Estate" pages, as a page you can use: the fog-zone map (shade it by
-// zone or by a figure, zoom in, hover or click a neighborhood), the fog zones as
-// filters, a sortable neighborhood index, and the closings-by-fog-zone grid —
-// all for one sales category at a time. Data: app/lib/microclimate-market.json,
+// zone or by a figure, zoom in, hover or click a neighborhood) and the fog zones
+// as filters, for one sales category at a time. Closings by fog zone are in the
+// report's Market Grids (Microclimate order). Data: app/lib/microclimate-market.json,
 // built by reports/market/microclimate_market.py.
 
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import HScroll from "../../components/HScroll";
 
 const mShort = v => (v == null ? "—" : v >= 995_000 ? `$${(v / 1e6).toFixed(v >= 1e7 ? 0 : 1)}M` : `$${Math.round(v / 1e3)}K`);
 const money = v => (v == null ? "—" : v >= 995_000 ? `$${(v / 1e6).toFixed(2)}M` : `$${Math.round(v / 1e3)}K`);
@@ -43,8 +42,6 @@ export default function MicroRealEstate({ data, guides }) {
   const [sel, setSel] = useState(null);                             // selected neighborhood name
   const [tip, setTip] = useState(null);                             // { name, x, y }
   const [view, setView] = useState({ z: 1, cx: data.map.w / 2, cy: data.map.h / 2 });
-  const [sort, setSort] = useState({ k: "hours", dir: 1 });
-  const [q, setQ] = useState("");
   const drag = useRef(null);
   const wrap = useRef(null);
   const M = METRICS.find(m => m.k === metric);
@@ -76,7 +73,8 @@ export default function MicroRealEstate({ data, guides }) {
     const d = drag.current;
     if (d && view.z > 1) {
       const r = e.currentTarget.getBoundingClientRect();
-      const dx = (e.clientX - d.x) * (vw / r.width), dy = (e.clientY - d.y) * (vh / r.height);
+      const k = Math.max(vw / r.width, vh / r.height);              // the map keeps its shape inside the box
+      const dx = (e.clientX - d.x) * k, dy = (e.clientY - d.y) * k;
       if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 4) d.moved = true;
       if (d.moved) { setView(v => ({ ...v, cx: d.cx - dx, cy: d.cy - dy })); setTip(null); return; }
     }
@@ -85,7 +83,7 @@ export default function MicroRealEstate({ data, guides }) {
   const hover = (e, name) => {
     if (drag.current?.moved) return;
     const r = wrap.current.getBoundingClientRect();
-    setTip({ name, x: e.clientX - r.left, y: e.clientY - r.top });
+    setTip({ name, x: e.clientX - r.left, y: e.clientY - r.top, w: r.width });
   };
   const pick = name => { if (!drag.current?.moved) setSel(s => (s === name ? null : name)); };
 
@@ -96,16 +94,6 @@ export default function MicroRealEstate({ data, guides }) {
     return fs * view.z >= 3.4 ? { text, fs } : null;
   };
 
-  const shown = rows.filter(r => visible(r) && (!q || r.name.toLowerCase().includes(q.toLowerCase())));
-  const sorted = [...shown].sort((a, b) => {
-    const x = a[sort.k], y = b[sort.k];
-    if (typeof x === "string") return sort.dir * x.localeCompare(y);
-    if (x == null && y == null) return 0;
-    if (x == null) return 1;
-    if (y == null) return -1;
-    return sort.dir * (x - y);
-  });
-  const sortBy = k => setSort(s => ({ k, dir: s.k === k ? -s.dir : ["name", "zone", "hours"].includes(k) ? 1 : -1 }));
   const hov = tip && byName[tip.name];
   const cur = sel && byName[sel];
 
@@ -122,15 +110,6 @@ export default function MicroRealEstate({ data, guides }) {
     );
   };
 
-  const th = (k, label, cls = "") => (
-    <th className={cls} aria-sort={sort.k === k ? (sort.dir > 0 ? "ascending" : "descending") : "none"}>
-      <button type="button" onClick={() => sortBy(k)}>{label}{sort.k === k ? (sort.dir > 0 ? " ▲" : " ▼") : ""}</button>
-    </th>
-  );
-
-  const GROUPS = [["Qty sold", 0, num], ["Median sale price", 1, money], ["Average sale price", 2, money], ["Median $/sf", 3, usd], ["Median DOM", 4, num], ["Sale price vs list", 5, pct]];
-  const PERIODS = [["m1", data.month], ["m0", data.monthPrior], ["y1", data.ytd], ["y0", data.ytdPrior]];
-
   return (
     <>
       <div className="mre-bar">
@@ -145,7 +124,7 @@ export default function MicroRealEstate({ data, guides }) {
 
       <div className="mre-zones">{data.zones.map(zoneCard)}</div>
 
-      <div className="mre-main">
+      <div className={`mre-main${cur ? " sel" : ""}`}>
         <div className="mre-map" ref={wrap}>
           <svg viewBox={`${vx} ${vy} ${vw} ${vh}`} role="group" aria-label="Map of San Francisco's neighborhoods by fog zone"
             onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={() => { onUp(); setTip(null); }}
@@ -186,7 +165,7 @@ export default function MicroRealEstate({ data, guides }) {
             <button type="button" onClick={() => setView({ z: 1, cx: w / 2, cy: h / 2 })} aria-label="Reset the map" className="r">Reset</button>
           </div>
           {tip && hov && (
-            <div className="mre-tip" style={{ left: Math.min(tip.x + 14, (wrap.current?.clientWidth || 600) - 190), top: tip.y + 14 }}>
+            <div className="mre-tip" style={{ left: Math.min(tip.x + 14, tip.w - 200), top: tip.y + 14 }}>
               <b>{hov.name}</b>
               <span style={{ color: data.zones[hov.zone].ink === "#ffffff" ? "#fff" : "#131A25", background: data.zones[hov.zone].fill }} className="mre-tz">{data.zones[hov.zone].name}</span>
               <span>{hov.temp}°F est. · {hov.hours} fog hrs</span>
@@ -196,74 +175,35 @@ export default function MicroRealEstate({ data, guides }) {
           {shade === "metric" && <div className="mre-key"><span>Lower</span><i /><span>Higher {M.label.toLowerCase()}</span></div>}
         </div>
 
-        <aside className="mre-side" aria-live="polite">
-          {cur ? (
-            <>
-              <div className="mre-sh">
-                <div><b>{cur.name}</b><span className="mre-tz" style={{ background: data.zones[cur.zone].fill, color: data.zones[cur.zone].ink }}>{data.zones[cur.zone].name}</span></div>
-                <button type="button" className="mre-x" onClick={() => setSel(null)} aria-label="Clear the selection">×</button>
-              </div>
-              <p className="mre-sm">{cur.temp}°F typical summer afternoon · {cur.hours} fog hours a day</p>
-              <span className="mre-mix" aria-hidden="true">{data.zones.map(z => <i key={z.name} style={{ width: `${100 * (cur.hd.mix[z.name] || 0)}%`, background: z.fill }} />)}</span>
-              <table className="mre-st">
-                <thead><tr><th className="l">{data.year} (last year lighter)</th><th># Sold</th><th>Median price</th><th>vs {data.year - 1}</th><th>$/sf</th><th>DOM</th></tr></thead>
-                <tbody>{data.cats.map(c => {
-                  const { a, b } = S(cur.hd, c.key);
-                  return (
-                    <tr key={c.key} className={c.key === cat ? "cur" : ""}>
-                      <td className="l"><button type="button" onClick={() => setCat(c.key)}>{c.short || c.label}</button></td>
-                      <td>{num(a[0])}<i>{num(b[0])}</i></td><td>{money(a[1])}<i>{money(b[1])}</i></td>
-                      <td>{a[0] >= 3 && b[0] >= 3 ? sgn(chg(a[1], b[1])) : "—"}</td><td>{usd(a[3])}<i>{usd(b[3])}</i></td><td>{num(a[4])}<i>{num(b[4])}</i></td>
-                    </tr>
-                  );
-                })}</tbody>
-              </table>
-              <div className="mre-links">
-                <Link href={`/fog?${new URLSearchParams({ hood: cur.name, details: "all" })}`}>Sold homes on the map →</Link>
-                {guides[cur.name] ? <Link href={`/neighborhoods/${guides[cur.name]}`}>Neighborhood guide →</Link> : null}
-              </div>
-            </>
-          ) : (
-            <p className="mre-empty">Select a neighborhood on the map or in the index.</p>
-          )}
-        </aside>
+        {cur ? (
+          <aside className="mre-side" aria-live="polite">
+            <div className="mre-sh">
+              <div><b>{cur.name}</b><span className="mre-tz" style={{ background: data.zones[cur.zone].fill, color: data.zones[cur.zone].ink }}>{data.zones[cur.zone].name}</span></div>
+              <button type="button" className="mre-x" onClick={() => setSel(null)} aria-label="Clear the selection">×</button>
+            </div>
+            <p className="mre-sm">{cur.temp}°F typical summer afternoon · {cur.hours} fog hours a day</p>
+            <span className="mre-mix" aria-hidden="true">{data.zones.map(z => <i key={z.name} style={{ width: `${100 * (cur.hd.mix[z.name] || 0)}%`, background: z.fill }} />)}</span>
+            <table className="mre-st">
+              <thead><tr><th className="l">{data.year} (last year lighter)</th><th># Sold</th><th>Median price</th><th>vs {data.year - 1}</th><th>$/sf</th><th>DOM</th></tr></thead>
+              <tbody>{data.cats.map(c => {
+                const { a, b } = S(cur.hd, c.key);
+                return (
+                  <tr key={c.key} className={c.key === cat ? "cur" : ""}>
+                    <td className="l"><button type="button" onClick={() => setCat(c.key)}>{c.short || c.label}</button></td>
+                    <td>{num(a[0])}<i>{num(b[0])}</i></td><td>{money(a[1])}<i>{money(b[1])}</i></td>
+                    <td>{a[0] >= 3 && b[0] >= 3 ? sgn(chg(a[1], b[1])) : "—"}</td><td>{usd(a[3])}<i>{usd(b[3])}</i></td><td>{num(a[4])}<i>{num(b[4])}</i></td>
+                  </tr>
+                );
+              })}</tbody>
+            </table>
+            <div className="mre-links">
+              <Link href={`/fog?${new URLSearchParams({ hood: cur.name, details: "all" })}`}>Sold homes on the map →</Link>
+              {guides[cur.name] ? <Link href={`/neighborhoods/${guides[cur.name]}`}>Neighborhood guide →</Link> : null}
+            </div>
+          </aside>
+        ) : null}
       </div>
 
-      <section className="mre-sec">
-        <div className="mre-sech"><h2>Neighborhood index</h2>
-          <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Find a neighborhood" aria-label="Find a neighborhood" /></div>
-        <HScroll className="mre-scroll"><table className="mre-t">
-          <thead><tr>{th("name", "Neighborhood", "l")}{th("zone", "Zone")}{th("temp", "Est. °F")}{th("hours", "Fog hrs")}{th("n", "# Sold")}{th("price", "Median price")}{th("vs", `vs ${data.year - 1}`)}{th("ppsf", "$/sf")}{th("dom", "DOM")}</tr></thead>
-          <tbody>{sorted.map(r => (
-            <tr key={r.name} className={sel === r.name ? "sel" : ""} onClick={() => setSel(r.name)}>
-              <td className="l"><button type="button" onClick={e => { e.stopPropagation(); setSel(r.name); }}>{r.name}</button></td>
-              <td><span className="mre-zk sm" style={{ background: data.zones[r.zone].fill, color: data.zones[r.zone].ink }}>{data.zones[r.zone].k}</span></td>
-              <td>{r.temp}°</td><td>{r.hours}</td><td>{num(r.n)}</td><td>{money(r.price)}</td><td>{sgn(r.vs)}</td><td>{usd(r.ppsf)}</td><td>{num(r.dom)}</td>
-            </tr>
-          ))}</tbody>
-        </table></HScroll>
-      </section>
-
-      <section className="mre-sec">
-        <div className="mre-sech"><h2>Closings by fog zone — {data.cats.find(c => c.key === cat).label}</h2></div>
-        <HScroll className="mre-scroll"><table className="mre-g">
-          <thead>
-            <tr><th className="l" rowSpan="2">Fog zone</th>{GROUPS.map(([t]) => <th key={t} colSpan="4" className="grp">{t}</th>)}</tr>
-            <tr>{GROUPS.flatMap(([t]) => PERIODS.map(([k, l], j) => <th key={`${t}${k}`} className={`${j === 0 ? "g0" : ""}${k === "y1" || k === "y0" ? " ytd" : ""}`}>{l}</th>))}</tr>
-          </thead>
-          <tbody>
-            {[...data.zones, { name: "All zones", k: "" }].map((z, i) => (
-              <tr key={z.name} className={z.name === "All zones" ? "tot" : on[i] ? "" : "off"}>
-                <td className="l">{z.k ? <span className="mre-zk sm" style={{ background: z.fill, color: z.ink }}>{z.k}</span> : null}{z.name}</td>
-                {GROUPS.flatMap(([t, gi, f]) => PERIODS.map(([k], j) => {
-                  const row = data.grid[cat][z.name];
-                  return <td key={`${t}${k}`} className={`${j === 0 ? "g0" : ""}${k === "m0" || k === "y0" ? " prior" : ""}`}>{f(row[k][gi])}</td>;
-                }))}
-              </tr>
-            ))}
-          </tbody>
-        </table></HScroll>
-      </section>
     </>
   );
 }

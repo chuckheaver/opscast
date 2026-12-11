@@ -1,5 +1,5 @@
-// Microclimates and Real Estate — the report's Heat Map and fog-zone closings
-// pages as an interactive page. Data from app/lib/microclimate-market.json, built
+// Microclimates and Real Estate — the report's Heat Map
+// page as an interactive map. Data from app/lib/microclimate-market.json, built
 // by hand with `python3 reports/market/microclimate_market.py` (published sales,
 // through the reporting period end).
 
@@ -11,7 +11,7 @@ import MicroRealEstate from "./MicroRealEstate";
 export const metadata = {
   title: "Prices by Microclimate | Chuck Heaver",
   description:
-    "San Francisco home prices by fog zone and neighborhood: an interactive map and grid of median price, price per square foot and days on market for houses, condos, duplexes and more.",
+    "San Francisco home prices by fog zone and neighborhood: an interactive map of median price, price per square foot and days on market for houses, condos, duplexes and more.",
 };
 
 const dateLong = iso => new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });

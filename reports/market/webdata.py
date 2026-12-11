@@ -105,11 +105,17 @@ def main():
     # ── market grids: every neighborhood, each segment, with the fog-zone rows ──
     keys = ("n", "price", "avg", "ppsf", "dom", "pct")
     pick = lambda st: {w: {k: st[w].get(k) for k in keys} for w in ("m1", "m0", "y1", "y0")}
+    # Each neighborhood's fog zone (the zone covering most of it), for the grids' Microclimate order;
+    # a neighborhood off the fog map takes the zone most of its sales fall in.
+    hzone = {hd["name"]: hd["zone"]["name"] for hd in micro.neighborhoods([], set(), lambda r: {}, (), ())}
+    for (nm, zn), _ in collections.Counter((mg.hood(r), (micro.sale_zone(r) or {}).get("name")) for w in ("y1", "y0") for r in S[w]).most_common():
+        if nm not in hzone and zn:
+            hzone[nm] = zn
     grids = []
     for name, byA, tot_, byZ, byD, notes in pages:
         k = {SF: "sfh", CO: "co", DU: "du", OT: "ot"}[name]
         grids.append(dict(key=k, title=mg.TITLE[name],
-                          rows=[dict(name=nm, code=nid, st=pick(st), note=notes.get(nm)) for nm, nid, st in byD],
+                          rows=[dict(name=nm, code=nid, zone=hzone.get(nm), st=pick(st), note=notes.get(nm)) for nm, nid, st in byD],
                           total=pick(tot_),
                           zones=[dict(name=zn, color=col, range=rng, st=pick(st)) for zn, col, rng, st in byZ]))
 
