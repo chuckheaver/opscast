@@ -59,13 +59,14 @@ def med(v):
 
 
 def st(rows):
-    """[n, median price, average price, median $/sf, median days on market, median sale-to-list %]"""
-    if not rows: return [0, None, None, None, None, None]
+    """[n, median price, average price, median $/sf, median days on market, median sale-to-list %, volume]"""
+    if not rows: return [0, None, None, None, None, None, 0]
     pr = [r["p"] for r in rows]
     return [len(rows), round(med(pr)), round(sum(pr) / len(pr)),
             round(med([r["p"] / r["s"] for r in rows if r["s"]]) or 0) or None,
             round(med([r["dom"] for r in rows if r["dom"] is not None]) or 0) if any(r["dom"] is not None for r in rows) else None,
-            round(med([100 * r["p"] / r["l"] for r in rows if r["l"]]) or 0) or None]
+            round(med([100 * r["p"] / r["l"] for r in rows if r["l"]]) or 0) or None,
+            round(sum(pr))]
 
 
 def load(end):

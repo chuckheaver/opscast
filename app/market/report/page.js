@@ -28,7 +28,7 @@ const SECTIONS = [
   ["tens", `The 10s`],
   ["numbers", "By the Numbers"],
   ["neighborhoods", "Market Grids"],
-  ["zones", "Microclimates"],
+  ["zones", "Heat Map"],
   ["types", "Product Types"],
   ["cost", "Cost of Ownership"],
 ];
@@ -103,7 +103,7 @@ export default function Page() {
         </section>
 
         <section id="zones" className="mr-sec mr-wide">
-          <h2>Microclimates and Real Estate</h2>
+          <h2>Heat Map – Visualize Your SF</h2>
           <p className="mr-period">Jan 1 – {dateLong(micro.through)}</p>
           <div className="mre"><MicroRealEstate data={micro} guides={guides} /></div>
         </section>
