@@ -60,7 +60,7 @@ export default function Page() {
           <h2>San Francisco Real Estate</h2>
           <p className="mr-period">YTD through {thru} vs {P.prior}</p>
           <div className="lp-stats mr-band">
-            <div className="lp-stats-top"><p className="lp-stats-head">By the Numbers: &rsquo;{K.yy} vs <span className="lp-stats-key">&rsquo;{K.py}</span> YTD ({K.through})</p></div>
+            <div className="lp-stats-top"><p className="lp-stats-head">Median Closed &ndash; By the Numbers: &rsquo;{K.yy} vs <span className="lp-stats-key">&rsquo;{K.py}</span> YTD ({K.through})</p></div>
             <div className="lp-sbox-row">
               {K.boxes.map(bx => (
                 <div className={`lp-sbox lp-sbox-${bx.key}`} key={bx.key}>

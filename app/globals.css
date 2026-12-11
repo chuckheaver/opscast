@@ -4848,15 +4848,21 @@ a.fog-topbar-lbl:hover { text-decoration: underline; }
 .lp-sbox-r { display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
   padding: 4px 0; border-top: 1px solid rgba(255,255,255,0.09); }
 .lp-sbox-r:first-of-type { border-top: none; }
-.lp-sbox-l { font-size: 12px; line-height: 1.25; color: rgba(255,255,255,0.72); }
+.lp-sbox-l { font-size: 12px; line-height: 1.25; color: rgba(255,255,255,0.72); white-space: nowrap; }
 .lp-sbox-l b { color: #fff; font-weight: 700; white-space: nowrap; }
 .lp-sbox-v { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; color: var(--lp-accent-dk);
   font-size: 16px; line-height: 1.2; white-space: nowrap; text-align: right; }
 .lp-sbox-big .lp-sbox-v { font-size: clamp(18px, 1.45vw, 21px); }
 .lp-sbox-all { display: flex; flex-direction: column; }
-.lp-sbox-all .lp-sbox-r { flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 0; }
-.lp-sbox-all .lp-sbox-v { font-size: clamp(21px, 2vw, 27px); }
-@media (max-width: 1180px) { .lp-sbox-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } .lp-sbox { padding: 10px 16px 4px; } }
+/* Every row on one line: "Label: change", then this year and last year. */
+.lp-sbox-all .lp-sbox-r { padding: 8px 0; }
+/* Five across only when the band is wide enough for every row to stay on one
+   line (the home page and the narrower Market Stats column alike). */
+.lp-stats { container-type: inline-size; }
+@container (min-width: 1080px) and (max-width: 1139px) {
+  .lp-sbox-row { gap: 8px; } .lp-sbox { padding: 10px 9px 4px; } .lp-sbox-r { gap: 6px; }
+  .lp-sbox-big .lp-sbox-v { font-size: 19px; } }
+@container (max-width: 1079px) { .lp-sbox-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } .lp-sbox { padding: 10px 16px 4px; } }
 @media (max-width: 800px) { .lp-sbox-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .lp-sbox-row { grid-template-columns: 1fr; } }
 .lp-stat-l { margin-top: 8px; font-size: 12px; line-height: 1.45; color: rgba(255,255,255,0.72); }

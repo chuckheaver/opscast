@@ -1,6 +1,6 @@
 {
  "_about": "Written by scripts/update-national.py from Freddie Mac PMMS (30-yr fixed, weekly) and the U.S. Treasury daily par yield curve. Do not edit by hand.",
- "fetched": "2026-12-10",
+ "fetched": "2026-12-11",
  "mortgage": {
   "source": "Freddie Mac Primary Mortgage Market Survey, 30-year fixed",
   "latest": {

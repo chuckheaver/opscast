@@ -74,15 +74,15 @@ export default function Landing() {
   const vol = v => (v >= 1e9 ? `$${(v / 1e9).toFixed(2)}B` : `$${Math.round(v / 1e6)}M`);
   const usd = v => (v == null ? null : `$${Math.round(v).toLocaleString("en-US")}`);
   const segRows = k => [
-    { label: "Median sale", now: money(m[k].median), then: money(p[k].median), chg: pct(m[k].median, p[k].median), big: true },
+    { label: "Sold", now: money(m[k].median), then: money(p[k].median), chg: pct(m[k].median, p[k].median), big: true },
     { label: "Units sold", now: num(m[k].n), then: num(p[k].n), chg: pct(m[k].n, p[k].n) },
-    { label: "Total sales volume", now: vol(m[k].volume), then: vol(p[k].volume), chg: pct(m[k].volume, p[k].volume) },
-    { label: "Median $/sf", now: usd(m[k].ppsf), then: usd(p[k].ppsf), chg: pct(m[k].ppsf, p[k].ppsf) },
+    { label: "Volume", now: vol(m[k].volume), then: vol(p[k].volume), chg: pct(m[k].volume, p[k].volume) },
+    { label: "$/sf", now: usd(m[k].ppsf), then: usd(p[k].ppsf), chg: pct(m[k].ppsf, p[k].ppsf) },
     { label: "DOM", now: r(m[k].dom), then: r(p[k].dom), chg: days(m[k].dom, p[k].dom) },
     // The typical sale as a percentage OF list — the actual premium, not
     // the share of sales that went over. overAsk is still computed in the
     // stats file if it is ever wanted back.
-    { label: "Sale price vs list", now: `${r(m[k].saleToList)}%`, then: `${r(p[k].saleToList)}%`, chg: ptsOf(m[k].saleToList, p[k].saleToList) },
+    { label: "Sold vs List", now: `${r(m[k].saleToList)}%`, then: `${r(p[k].saleToList)}%`, chg: ptsOf(m[k].saleToList, p[k].saleToList) },
   ];
   const BOXES = [
     { key: "sfh", title: SEG.sfh.short, rows: segRows("sfh") },
@@ -90,8 +90,8 @@ export default function Landing() {
     { key: "condo", title: SEG.condo.label, rows: segRows("condo") },
     { key: "other", title: SEG.other.label, rows: segRows("other") },
     { key: "all", title: "All sales", rows: [
-      { label: "Total sales volume", now: `$${(m.volume / 1e9).toFixed(2)}B`, then: `$${(p.volume / 1e9).toFixed(2)}B`, chg: pct(m.volume, p.volume), big: true },
-      { label: "Total units sold", now: num(m.n), then: num(p.n), chg: pct(m.n, p.n), big: true },
+      { label: "Volume", now: `$${(m.volume / 1e9).toFixed(2)}B`, then: `$${(p.volume / 1e9).toFixed(2)}B`, chg: pct(m.volume, p.volume), big: true },
+      { label: "Units sold", now: num(m.n), then: num(p.n), chg: pct(m.n, p.n), big: true },
     ] },
   ];
 
@@ -148,7 +148,7 @@ export default function Landing() {
       <section className="lp-stats" aria-label="By the numbers">
         <div className="lp-stats-top">
           <p className="lp-stats-head">
-            By the Numbers: &rsquo;{String(stats.market.year).slice(2)} vs <span className="lp-stats-key">&rsquo;{String(stats.market.priorYear).slice(2)}</span> YTD{through ? ` (${through})` : ""}
+            Median Closed &ndash; By the Numbers: &rsquo;{String(stats.market.year).slice(2)} vs <span className="lp-stats-key">&rsquo;{String(stats.market.priorYear).slice(2)}</span> YTD{through ? ` (${through})` : ""}
           </p>
         </div>
         <div className="lp-sbox-row">

@@ -665,15 +665,15 @@ def site_kpis():
     unit=lambda a,b,one,many: f"{'+' if a-b>=0 else ''}{rnd(a-b)} {one if abs(rnd(a)-rnd(b))==1 else many}"
     def seg(k):
         a,b=m[k],p[k]
-        return [("Median sale",money(a["median"]),money(b["median"]),pct(a["median"],b["median"]),True),
+        return [("Sold",money(a["median"]),money(b["median"]),pct(a["median"],b["median"]),True),
                 ("Units sold",f"{a['n']:,}",f"{b['n']:,}",pct(a["n"],b["n"]),False),
-                ("Total sales volume",vol(a["volume"]),vol(b["volume"]),pct(a["volume"],b["volume"]),False),
-                ("Median $/sf",usd(a.get("ppsf")),usd(b.get("ppsf")),pct(a.get("ppsf"),b.get("ppsf")),False),
+                ("Volume",vol(a["volume"]),vol(b["volume"]),pct(a["volume"],b["volume"]),False),
+                ("$/sf",usd(a.get("ppsf")),usd(b.get("ppsf")),pct(a.get("ppsf"),b.get("ppsf")),False),
                 ("DOM",rnd(a["dom"]),rnd(b["dom"]),unit(a["dom"],b["dom"],"day","days"),False),
-                ("Sale price vs list",f"{rnd(a['saleToList'])}%",f"{rnd(b['saleToList'])}%",unit(a["saleToList"],b["saleToList"],"pt","pts"),False)]
+                ("Sold vs List",f"{rnd(a['saleToList'])}%",f"{rnd(b['saleToList'])}%",unit(a["saleToList"],b["saleToList"],"pt","pts"),False)]
     boxes=[("sfh","SFH",seg("sfh")),("duplex","Duplex",seg("duplex")),("condo","Condo / TIC / Co-op",seg("condo")),("other","Other (Tri+)",seg("other")),
-           ("all","All sales",[("Total sales volume",f"${m['volume']/1e9:.2f}B",f"${p['volume']/1e9:.2f}B",pct(m["volume"],p["volume"]),True),
-                               ("Total units sold",f"{m['n']:,}",f"{p['n']:,}",pct(m["n"],p["n"]),True)])]
+           ("all","All sales",[("Volume",f"${m['volume']/1e9:.2f}B",f"${p['volume']/1e9:.2f}B",pct(m["volume"],p["volume"]),True),
+                               ("Units sold",f"{m['n']:,}",f"{p['n']:,}",pct(m["n"],p["n"]),True)])]
     d=datetime.date.fromisoformat(L["market"]["through"])
     through=d.strftime("%b %-d, %Y").replace("Sep ","Sept ")
     yy,py=L["market"]["year"][2:],L["market"]["priorYear"][2:]
@@ -723,12 +723,11 @@ def build():
     .sbx {{ border:1px solid rgba(255,255,255,0.14); border-radius:7px; padding:5px 9px 2px; background:rgba(255,255,255,0.025); }}
     .sbx-h {{ font-size:8px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#fff; margin-bottom:1px; }}
     .sbx-r {{ display:flex; justify-content:space-between; align-items:baseline; gap:6px; padding:2px 0; border-top:1px solid rgba(255,255,255,0.09); }}
-    .sbx-l {{ font-size:7.4px; line-height:1.25; color:rgba(255,255,255,0.72); }} .sbx-l b {{ color:#fff; font-weight:700; white-space:nowrap; }}
+    .sbx-l {{ font-size:7.4px; line-height:1.25; color:rgba(255,255,255,0.72); white-space:nowrap; }} .sbx-l b {{ color:#fff; font-weight:700; white-space:nowrap; }}
     .sbx-v {{ font-family:Georgia,'Times New Roman',serif; font-weight:700; color:#CEE2E6; font-size:9.6px; line-height:1.2; white-space:nowrap; text-align:right; }}
     .sbx-v span {{ margin-left:0.44em; font-size:0.66em; font-weight:600; color:rgba(255,255,255,0.50); }}
     .sbx-r.big .sbx-v {{ font-size:13px; }}
-    .sbx-all .sbx-r {{ flex-direction:column; align-items:flex-start; gap:1px; padding:4px 0; }}
-    .sbx-all .sbx-v {{ font-size:17px; }}
+    .sbx-all .sbx-r {{ padding:4px 0; }}
     .kpi {{ flex:1; min-width:0; background:{NAV_LT}; border-radius:8px; padding:10px 8px 11px; border-left:5px solid {GOLD_MID}; text-align:center; display:flex; flex-direction:column; justify-content:space-between; height:62px; }}
     .kl {{ font-size:8.6px; color:{INK}; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }}
     .kv {{ font-family:Georgia,'Bitstream Charter','Liberation Serif',serif; font-size:22px; font-weight:700; letter-spacing:-0.6px; line-height:1; margin:0; color:{NAV}; white-space:nowrap; font-variant-numeric:tabular-nums; }}
@@ -854,7 +853,7 @@ def build():
       <div class='p'>YTD through <b>{mthru}{',' if mthru!=mname else ''} {mo.year}</b> vs {mo.year-1}.</div></div>
       <div class='by'>Chuck Heaver · Vanguard Properties<br>Closed sales, SFAR MLS · run {datetime.date.today().strftime('%B %-d, %Y')}</div></div>""")
     kboxes,kthru,kyy,kpy=site_kpis()
-    o.append(f"<div class='sband'><div class='sband-h'>By the Numbers: \u2019{kyy} vs <span>\u2019{kpy}</span> YTD ({kthru})</div><div class='sband-row'>"
+    o.append(f"<div class='sband'><div class='sband-h'>Median Closed \u2013 By the Numbers: \u2019{kyy} vs <span>\u2019{kpy}</span> YTD ({kthru})</div><div class='sband-row'>"
         +"".join(f"<div class='sbx sbx-{k}'><div class='sbx-h'>{t}</div>"
                  +"".join(f"<div class='sbx-r{' big' if big else ''}'><div class='sbx-l'>{lab}{': <b>'+chg+'</b>' if chg else ''}</div>"
                           f"<div class='sbx-v'>{now}<span>{then}</span></div></div>" for lab,now,then,chg,big in rows)

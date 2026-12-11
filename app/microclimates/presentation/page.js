@@ -378,7 +378,7 @@ export default function Page() {
       </Slide>),
 
     S("Real Estate", "The 2026 market",
-      <Slide kicker="Real Estate" title={`By the Numbers: ’${K.yy} vs ’${K.py} YTD (${K.through})`} wide>
+      <Slide kicker="Real Estate" title={`Median Closed – By the Numbers: ’${K.yy} vs ’${K.py} YTD (${K.through})`} wide>
         <div className="dk-ratio dk-ratio-3">
           <div><b>{num(Y.units)}</b><span>homes sold, vs {num(Y.unitsPrior)}</span></div>
           <div><b>${(Y.vol / 1e9).toFixed(2)}B</b><span>sales volume, vs ${(Y.volPrior / 1e9).toFixed(2)}B</span></div>
